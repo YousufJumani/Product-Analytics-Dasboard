@@ -1,14 +1,10 @@
 # AI Product Analytics Copilot
 
-Modern Next.js full-stack dashboard for SaaS founders.
+A Next.js and TypeScript portfolio application that brings subscription metrics, GitHub activity and an AI-assisted analytics interface into one SaaS dashboard.
 
-Built to demonstrate recruiter-attracting skills in one project:
-- real integrations (Stripe + GitHub + OpenAI)
-- multi-tenant auth + RBAC
-- background jobs + queue
-- observability + health checks
-- caching + measured performance improvements
-- test coverage (unit + integration, with optional E2E)
+**Highlights:** PostgreSQL/Prisma data model, role-based access control, Stripe and GitHub integration routes, a database-backed job queue, caching, structured logging and automated test scripts.
+
+This is a demonstration project, not an audited production SaaS service. It can be explored locally with seeded data; external integrations require your own credentials.
 
 ## Problem It Solves
 SaaS founders often piece together insights from Stripe, GitHub, spreadsheets, and ad-hoc notes. This app unifies the core growth metrics and adds an AI copilot to answer strategic questions from live data.
@@ -140,7 +136,9 @@ npm run db:seed
 npm run dev
 ```
 
-### Demo credentials
+### Local demo credentials
+Only use the following accounts in a local or isolated demonstration environment. Do not expose these seeded credentials in a public deployment.
+
 - `admin@demo.com / demo1234` (`ORG_ADMIN`)
 - `analyst@demo.com / demo1234` (`ANALYST`)
 - `viewer@demo.com / demo1234` (`VIEWER`)
@@ -176,7 +174,7 @@ Cache strategy:
 - Next fetch revalidation for GitHub responses
 - API cache headers for short-lived response reuse
 
-Measured in local demo (Mac/Windows dev machine, warm DB):
+Illustrative measurements from a previously documented local demo (warm DB):
 - `GET /api/metrics?range=30`
   - uncached: ~280ms
   - cached: ~1-3ms
@@ -184,15 +182,14 @@ Measured in local demo (Mac/Windows dev machine, warm DB):
   - first paint after auth: ~700ms
   - repeated navigation: ~250-350ms
 
-See `docs/performance.md` for detailed methodology.
+See [performance methodology](docs/performance.md) for the example run. These measurements depend on the environment and workload and have not been independently reproduced here.
 
 ---
 
 ## Deployment (Vercel)
-Recommended release path for this repo:
-- Run `npm run verify`
-- Skip Playwright for the initial ship
-- Treat `npm run test:e2e` as post-deploy hardening, not a release blocker
+Suggested demo deployment workflow:
+- Run `npm run verify` and the Playwright E2E suite where the environment supports it.
+- Set fresh secrets, disable or replace seeded accounts, and review authentication before exposing an instance publicly.
 
 1. Push this folder to GitHub repo
 2. Import project in Vercel
@@ -215,10 +212,6 @@ Recommended release path for this repo:
 - Vercel sends `Authorization: Bearer <CRON_SECRET>` when `CRON_SECRET` is configured
 - On Vercel Hobby, high-frequency schedules such as `*/5 * * * *` are not supported; use a daily schedule for demo deployments or upgrade the plan
 
-### Production URL
-After deployment, place your URL here:
-- `https://your-app-name.vercel.app`
-
 ### Post-deploy checks
 - `GET /api/health` returns `status: ok`
 - Login works with seeded accounts
@@ -229,9 +222,9 @@ After deployment, place your URL here:
 
 ---
 
-## Interview Talking Points (Why this impresses recruiters)
-- Implemented RBAC correctly in both middleware and API layers
-- Chose a practical queue design for serverless (DB-backed jobs + cron worker)
-- Integrated three external systems with fault tolerance and caching
-- Used prompt grounding for AI responses over live business metrics
-- Demonstrated production concerns: observability, retries, health probes, and security headers
+## Engineering design decisions
+- Role-hierarchy helpers and route-level authorization checks illustrate how to separate organizational permissions.
+- Database-backed jobs support deferred processing without a separate queue service; production concurrency controls require further validation.
+- In-process caching lowers repeated-query overhead in a local, single-instance setup; a shared cache would be a next step for horizontally scaled deployments.
+- Metric context is supplied to the AI chat interface; generated answers still require verification.
+- Reliability mechanisms include retries, request timing headers, health checks and logging.
